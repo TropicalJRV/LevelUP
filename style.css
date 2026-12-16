@@ -5,3 +5,84 @@ body {
     text-align: center;
     padding: 2rem;
 }
+
+#stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  max-width: 900px;
+  margin: 2rem auto;
+}
+
+.stat-card {
+  background: #1c1c22;
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: left;
+}
+
+.stat-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.stat-name { font-weight: 600; }
+.stat-level { color: #7dd3fc; }
+
+.bar {
+  background: #333;
+  border-radius: 6px;
+  height: 10px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  background: #7dd3fc;
+  height: 100%;
+  transition: width 0.3s;
+}
+
+.stat-xp {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: #999;
+}
+
+#quests {
+  max-width: 900px;
+  margin: 1rem auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.quest-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1c1c22;
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: left;
+}
+
+.quest-card.done { opacity: 0.5; }
+.quest-title { font-weight: 600; }
+.quest-meta { font-size: 0.8rem; color: #999; margin-top: 0.25rem; }
+
+.quest-card button {
+  background: #7dd3fc;
+  color: #111;
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quest-card button:disabled {
+  background: #333;
+  color: #888;
+  cursor: default;
+}
