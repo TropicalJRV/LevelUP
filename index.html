@@ -14,9 +14,28 @@
 <body>
     <h1>LevelUp</h1>
     <p id="today"></p>
+    <p id="streak"></p>
     <p id="message"></p>
+
     <h2>Today's Quests</h2>
     <div id="quests"></div>
+
+    <details id="add-quest">
+      <summary>+ Add quest</summary>
+      <form id="quest-form">
+        <input id="f-title" placeholder="Quest title" required>
+        <select id="f-stat" required></select>
+        <input id="f-xp" type="number" min="5" max="100" value="20" title="XP">
+        <input id="f-minutes" type="number" min="5" max="480" value="30" title="Estimated minutes">
+        <input id="f-due" type="date">
+        <input id="f-url" type="url" placeholder="Resource link (optional)">
+        <button type="submit">Add</button>
+      </form>
+    </details>
+
+    <h2>Upcoming</h2>
+    <div id="upcoming"></div>
+
     <h2>Stats</h2>
     <div id="stats"></div>
 

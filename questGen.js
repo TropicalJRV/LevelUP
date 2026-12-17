@@ -32,3 +32,9 @@ function genDailyQuest(count) {
     const shuffled = [...questTemplet].sort(() => Math.random() - 0.5);
     return shuffled.slice(0,count).map((templet) => createDailyQuest({ ...templet, dueDate: todayString()}));
 }
+
+function dateStringDaysAgo(n) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return d.toLocaleDateString("en-CA");
+}

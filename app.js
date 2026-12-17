@@ -1,3 +1,9 @@
+function esc(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
 const data = loadData();
 
 function ensureTodayQuests() {
@@ -28,15 +34,23 @@ function renderQuests() {
     card.className = "quest-card" + (done ? " done" : "");
     card.innerHTML = `
       <div class="quest-info">
-        <div class="quest-title">${quest.title}</div>
+        <div class="quest-title">${esc(quest.title)}</div>
         <div class="quest-meta">
           ${quest.statId} · ${quest.xp} XP · ~${quest.estimateMinutes} min
         </div>
       </div>
-      <button ${done ? "disabled" : ""}>${done ? "Done" : "Complete"}</button>
+      <div class="quest-actions">
+        <button class="complete" ${done ? "disabled" : ""}>${done ? "Done" : "Complete"}</button>
+        <button class="delete" title="Delete">✕</button>
+      </div>
     `;
-    card.querySelector("button").addEventListener("click", () => {
-      handleComplete(quest.id);
+    card.querySelector(".complete").addEventListener("click", () => handleComplete(quest.id));
+    card.querySelector(".delete").addEventListener("click", () => {
+      if (confirm("Delete this quest?")) {
+        deleteQuest(data, quest.id);
+        saveData(data);
+        renderAll();
+      }
     });
     container.appendChild(card);
   }
@@ -48,6 +62,7 @@ function handleComplete(questId) {
   saveData(data);
 
   let text = `+${result.xpEarned} XP to ${result.statName}.`;
+  if (result.bonus > 0) text += ` +${result.bonus} Discipline streak bonus.`;
   if (result.capped) text += " Daily XP cap reached.";
   if (result.leveledUp) text += " LEVEL UP!";
   document.getElementById("message").textContent = text;
@@ -77,13 +92,61 @@ function renderStats() {
   }
 }
 
+function renderStreak() {
+  const streak = getStreak(data);
+  document.getElementById("streak").textContent =
+    streak > 0 ? `🔥 ${streak}-day streak` : "No streak yet. Complete a quest to start one.";
+}
+
+function setupForm() {
+  const select = document.getElementById("f-stat");
+  for (const stat of data.stats) {
+    const opt = document.createElement("option");
+    opt.value = stat.id;
+    opt.textContent = stat.name;
+    select.appendChild(opt);
+  }
+  document.getElementById("f-due").value = todayString();
+
+  document.getElementById("quest-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    addQuest(data, {
+      title: document.getElementById("f-title").value.trim(),
+      statId: select.value,
+      xp: Number(document.getElementById("f-xp").value),
+      estimateMinutes: Number(document.getElementById("f-minutes").value),
+      dueDate: document.getElementById("f-due").value || todayString(),
+      resourceUrl: document.getElementById("f-url").value || null,
+    });
+    saveData(data);
+    e.target.reset();
+    document.getElementById("f-due").value = todayString();
+    renderAll();
+  });
+}
+
+function renderUpcoming() {
+  const container = document.getElementById("upcoming");
+  const today = todayString();
+  const later = data.quests
+    .filter((q) => q.status === "active" && q.dueDate > today)
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+  container.innerHTML = later.length
+    ? later.map((q) => `<div class="quest-meta">${q.dueDate} · ${esc(q.title)} (${q.estimateMinutes} min)</div>`).join("")
+    : `<div class="quest-meta">Nothing scheduled.</div>`;
+}
+
 function renderAll() {
   renderToday();
+  renderUpcoming();
+  renderStreak();
   renderQuests();
   renderStats();
 }
 
 ensureTodayQuests();
+setupForm();
 renderAll();
 
 if ("serviceWorker" in navigator) {

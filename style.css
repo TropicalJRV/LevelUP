@@ -86,3 +86,36 @@ body {
   color: #888;
   cursor: default;
 }
+
+.quest-actions { display: flex; gap: 0.5rem; }
+.quest-card button.delete { background: #333; color: #ccc; }
+
+#add-quest { max-width: 900px; margin: 1rem auto; text-align: left; }
+#add-quest summary { cursor: pointer; color: #7dd3fc; font-weight: 600; }
+
+#quest-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+#quest-form input, #quest-form select {
+  background: #1c1c22;
+  color: #eee;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 0.5rem;
+  font-size: 1rem;
+}
+
+#f-title { flex: 1 1 100%; }
+
+#quest-form button {
+  background: #7dd3fc;
+  color: #111;
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+}
