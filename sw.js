@@ -1,4 +1,4 @@
-const CACHE = "levelup-v1";
+const CACHE = "levelup-v2";
 const FILES = [
   "./",
   "index.html",
@@ -9,6 +9,9 @@ const FILES = [
   "questGen.js",
   "app.js",
   "manifest.json",
+  "Icons/icon-192.png",
+  "Icons/icon-512.png",
+  "Icons/apple-touch-icon.png",
 ];
 
 self.addEventListener("install", (event) => {

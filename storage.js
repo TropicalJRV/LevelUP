@@ -4,8 +4,8 @@ function loadData() {
     try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) return JSON.parse(saved);
-    } catch {
-        console.error("Could not load save:", err);
+    } catch (err) {
+    console.error("Could not load save:", err);
     }
     return structuredClone(defaultData);
 }
