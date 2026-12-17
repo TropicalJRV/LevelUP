@@ -1,4 +1,4 @@
-const CACHE = "levelup-v2";
+const CACHE = "levelup-v3";
 const FILES = [
   "./",
   "index.html",

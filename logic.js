@@ -104,3 +104,51 @@ function addQuest(data, fields) {
 function deleteQuest(data, questId) {
   data.quests = data.quests.filter((q) => q.id !== questId);
 }
+
+function pruneOldQuests(data, keepDays = 30) {
+  const cutoff = dateStringDaysAgo(keepDays);
+  data.quests = data.quests.filter((q) => !q.dueDate || q.dueDate >= cutoff);
+}
+
+function getWeeklyReview(data, days = 7) {
+  const today = todayString();
+  const start = dateStringDaysAgo(days - 1);
+  const inRange = (d) => d >= start && d <= today;
+
+  const entries = data.log.filter((e) => inRange(e.date));
+
+  const xpByStat = Object.fromEntries(data.stats.map((s) => [s.id, 0]));
+  for (const e of entries) {
+    xpByStat[e.statId] = (xpByStat[e.statId] || 0) + e.xpEarned;
+  }
+
+  const xpByDay = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const date = dateStringDaysAgo(i);
+    const xp = entries
+      .filter((e) => e.date === date)
+      .reduce((sum, e) => sum + e.xpEarned, 0);
+    xpByDay.push({ date, xp });
+  }
+
+  const questEntries = entries.filter((e) => e.kind !== "streak-bonus");
+
+  const skipped = data.quests.filter(
+    (q) => q.status !== "done" && q.dueDate && inRange(q.dueDate) && q.dueDate < today
+  ).length;
+
+  const weakest = [...data.stats].sort(
+    (a, b) => getLevel(a.xp) - getLevel(b.xp) || a.xp - b.xp
+  )[0];
+
+  return {
+    totalXp: entries.reduce((sum, e) => sum + e.xpEarned, 0),
+    xpByStat,
+    xpByDay,
+    activeDays: new Set(entries.map((e) => e.date)).size,
+    completed: questEntries.length,
+    skipped,
+    weakest,
+    streak: getStreak(data),
+  };
+}

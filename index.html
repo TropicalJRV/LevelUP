@@ -19,7 +19,7 @@
 
     <h2>Today's Quests</h2>
     <div id="quests"></div>
-
+    <button id="suggest-btn"> Suggest another quest</button>
     <details id="add-quest">
       <summary>+ Add quest</summary>
       <form id="quest-form">
@@ -35,6 +35,19 @@
 
     <h2>Upcoming</h2>
     <div id="upcoming"></div>
+
+    <details id="backup">
+      <summary>Backup &amp; restore</summary>
+      <p id="backup-status"></p>
+      <button id="export-btn">Download backup</button>
+      <label class="file-btn">
+        Restore from file
+        <input id="import-file" type="file" accept=".json,application/json" hidden>
+      </label>
+    </details>
+
+    <h2>This week</h2>
+    <div id="review"></div>
 
     <h2>Stats</h2>
     <div id="stats"></div>

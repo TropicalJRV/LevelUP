@@ -13,7 +13,10 @@ const defaultData = {
         ],
     quests: [],
     log: [],
+    lastGenerated: null,
     settings: {dailyXpCap: 200},
+    lastGenerated: null,
+    lastBackup: null,
 }
 
 function xpForLevel(n) {
