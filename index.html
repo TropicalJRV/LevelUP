@@ -12,50 +12,220 @@
     <meta name="apple-mobile-web-app-title" content="LevelUp">
 </head>
 <body>
-    <h1>LevelUp</h1>
-    <p id="today"></p>
-    <p id="streak"></p>
-    <p id="message"></p>
+  <div id="app">
 
-    <h2>Today's Quests</h2>
-    <div id="quests"></div>
-    <button id="suggest-btn"> Suggest another quest</button>
-    <details id="add-quest">
-      <summary>+ Add quest</summary>
-      <form id="quest-form">
-        <input id="f-title" placeholder="Quest title" required>
-        <select id="f-stat" required></select>
-        <input id="f-xp" type="number" min="5" max="100" value="20" title="XP">
-        <input id="f-minutes" type="number" min="5" max="480" value="30" title="Estimated minutes">
-        <input id="f-due" type="date">
-        <input id="f-url" type="url" placeholder="Resource link (optional)">
-        <button type="submit">Add</button>
-      </form>
-    </details>
+    <header class="dash">
+      <div class="dash-top">
+        <div id="overall-level" class="overall-level">Level 1</div>
+        <div class="dash-stats">
+          <span id="today"></span>
+          <span id="streak"></span>
+        </div>
+      </div>
+      <div class="bar"><div id="overall-fill" class="bar-fill"></div></div>
+      <div id="overall-xp" class="muted"></div>
+    </header>
 
-    <h2>Upcoming</h2>
-    <div id="upcoming"></div>
+    <nav id="tabs">
+      <button data-tab="today" class="active">Today</button>
+      <button data-tab="calendar">Calendar</button>
+      <button data-tab="progress">Progress</button>
+      <button data-tab="settings">Settings</button>
+    </nav>
 
-    <details id="backup">
-      <summary>Backup &amp; restore</summary>
-      <p id="backup-status"></p>
-      <button id="export-btn">Download backup</button>
-      <label class="file-btn">
-        Restore from file
-        <input id="import-file" type="file" accept=".json,application/json" hidden>
-      </label>
-    </details>
+    <!-- TODAY -->
+    <section id="tab-today" class="tab">
+      <p id="message" class="message"></p>
 
-    <h2>This week</h2>
-    <div id="review"></div>
+      <details class="panel" open>
+        <summary>Daily checklist <span id="check-count" class="muted"></span></summary>
+        <div id="checklist"></div>
+      </details>
 
-    <h2>Stats</h2>
-    <div id="stats"></div>
+      <h2>Today's quests</h2>
+      <div id="quests"></div>
+      <button id="suggest-btn" class="btn ghost">Suggest another quest</button>
 
-    <script src="data.js"></script>
-    <script src="storage.js"></script>
-    <script src="logic.js"></script>
-    <script src="questGen.js"></script>
-    <script src="app.js"></script>
+      <details class="panel" id="add-quest">
+        <summary>Add your own quest</summary>
+        <form id="quest-form">
+          <label class="field wide">Title
+            <input id="f-title" placeholder="What are you going to do?" required>
+          </label>
+          <label class="field">Group
+            <select id="f-stat" required></select>
+          </label>
+          <label class="field">XP (5 to 100)
+            <input id="f-xp" type="number" min="5" max="100" value="20">
+          </label>
+          <label class="field">Time needed (minutes)
+            <input id="f-minutes" type="number" min="5" max="480" value="30">
+          </label>
+          <label class="field">Due date
+            <input id="f-due" type="date">
+          </label>
+          <label class="field wide">Resource link (optional)
+            <input id="f-url" type="url" placeholder="https://">
+          </label>
+          <button type="submit" class="btn">Add quest</button>
+        </form>
+      </details>
+
+    </section>
+
+    <!-- CALENDAR -->
+    <section id="tab-calendar" class="tab" hidden>
+      <div class="cal-head">
+        <button id="cal-prev" class="btn small ghost" aria-label="Previous month">&#8249;</button>
+        <h2 id="cal-title"></h2>
+        <button id="cal-next" class="btn small ghost" aria-label="Next month">&#8250;</button>
+        <button id="cal-today" class="btn small ghost">Today</button>
+      </div>
+      <div id="cal-grid" class="cal-grid"></div>
+      <div id="cal-day" class="panel"></div>
+
+      <details class="panel">
+        <summary>Calendar files (.ics)</summary>
+        <p class="muted">Works with Apple Calendar, Google Calendar, and Outlook.</p>
+
+        <h3>Export</h3>
+        <div class="pref-grid">
+          <label class="field">What to export
+            <select id="ics-scope">
+              <option value="plan">Break plan (Dec 19 to Jan 5)</option>
+              <option value="upcoming">All my upcoming quests</option>
+            </select>
+          </label>
+          <label class="field">Event type
+            <select id="ics-mode">
+              <option value="allday">All-day events</option>
+              <option value="timed">Scheduled at a time</option>
+            </select>
+          </label>
+          <label class="field">Start time (scheduled only)
+            <input id="ics-time" type="time" value="10:00" disabled>
+          </label>
+          <label class="field">Reminder (scheduled only)
+            <select id="ics-remind" disabled>
+              <option value="0">None</option>
+              <option value="10">10 minutes before</option>
+              <option value="30">30 minutes before</option>
+              <option value="60">1 hour before</option>
+            </select>
+          </label>
+        </div>
+        <div class="btn-row">
+          <button id="ics-export" class="btn">Download .ics</button>
+        </div>
+        <p class="muted">Scheduled events are laid out back to back starting at your start time, using each quest's time estimate.</p>
+
+        <h3>Import</h3>
+        <div class="pref-grid">
+          <label class="field">Put imported events in this group
+            <select id="ics-stat"></select>
+          </label>
+        </div>
+        <div class="btn-row">
+          <label class="btn ghost file-btn">
+            Choose .ics file
+            <input id="ics-import" type="file" accept=".ics,text/calendar" hidden>
+          </label>
+        </div>
+        <p class="muted">Past events and repeating events are skipped. Events already imported are not added twice.</p>
+        <p id="ics-msg" class="message"></p>
+      </details>
+    </section>
+
+    <!-- PROGRESS -->
+    <section id="tab-progress" class="tab" hidden>
+      <h2>Groups</h2>
+      <div id="stats"></div>
+
+      <h2>This week</h2>
+      <div id="review"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="tab" hidden>
+      <details class="panel" open>
+        <summary>Groups</summary>
+        <p class="muted">Turn a group off to hide it and stop quests for it. Its XP is kept.</p>
+        <div id="groups"></div>
+        <form id="group-form" class="inline-form">
+          <label class="field grow">New group
+            <input id="g-name" placeholder="e.g. Music" maxlength="24" required>
+          </label>
+          <button type="submit" class="btn">Add group</button>
+        </form>
+      </details>
+
+      <details class="panel">
+        <summary>Daily checklist items</summary>
+        <div id="checklist-editor"></div>
+        <form id="check-form" class="inline-form">
+          <label class="field grow">New item
+            <input id="k-title" placeholder="e.g. Take vitamins" maxlength="60" required>
+          </label>
+          <label class="field">Group
+            <select id="k-stat"></select>
+          </label>
+          <label class="field">XP (0 to 50)
+            <input id="k-xp" type="number" min="0" max="50" value="5">
+          </label>
+          <button type="submit" class="btn">Add item</button>
+        </form>
+      </details>
+
+      <details class="panel">
+        <summary>Break plan (Dec 19 to Jan 5)</summary>
+        <p class="muted">A day-by-day plan of project and skill quests, about 1.5 to 2 hours a day. Each one appears on its day, and the daily generator fills in the rest.</p>
+        <div class="btn-row">
+          <button id="plan-add" class="btn">Add plan to my quests</button>
+          <button id="plan-ics" class="btn ghost">Download plan (.ics)</button>
+          <button id="plan-remove" class="btn ghost">Remove unfinished plan quests</button>
+        </div>
+        <p id="plan-msg" class="muted"></p>
+      </details>
+
+      <details class="panel">
+        <summary>Preferences</summary>
+        <label class="check-item">
+          <input id="s-compact" type="checkbox">
+          <span>Compact view (smaller dashboard)</span>
+        </label>
+        <div class="pref-grid">
+          <label class="field">Daily XP cap
+            <input id="s-cap" type="number" min="20" max="2000">
+          </label>
+          <label class="field">Quests generated per day
+            <input id="s-count" type="number" min="1" max="9">
+          </label>
+        </div>
+      </details>
+
+      <details class="panel" id="backup">
+        <summary>Backup and restore</summary>
+        <p id="backup-status" class="muted"></p>
+        <div class="btn-row">
+          <button id="export-btn" class="btn ghost">Download backup</button>
+          <label class="btn ghost file-btn">
+            Restore from file
+            <input id="import-file" type="file" accept=".json,application/json" hidden>
+          </label>
+        </div>
+        <p id="backup-msg" class="muted"></p>
+      </details>
+    </section>
+
+  </div>
+
+  <script src="data.js"></script>
+  <script src="tasks.js"></script>
+  <script src="plan.js"></script>
+  <script src="storage.js"></script>
+  <script src="logic.js"></script>
+  <script src="questGen.js"></script>
+  <script src="ics.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

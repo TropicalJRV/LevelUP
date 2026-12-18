@@ -1,12 +1,15 @@
-const CACHE = "levelup-v3";
+const CACHE = "levelup-cal-1";
 const FILES = [
   "./",
   "index.html",
   "style.css",
   "data.js",
+  "tasks.js",
+  "plan.js",
   "storage.js",
   "logic.js",
   "questGen.js",
+  "ics.js",
   "app.js",
   "manifest.json",
   "Icons/icon-192.png",

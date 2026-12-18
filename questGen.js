@@ -1,37 +1,11 @@
-const questTemplates = [
-  // Cyber
-  { title: "Complete one TryHackMe room", statId: "cyber", xp: 40, estimateMinutes: 45, resourceUrl: "https://tryhackme.com" },
-  { title: "Watch one Professor Messer Security+ video and take notes", statId: "cyber", xp: 30, estimateMinutes: 30, resourceUrl: "https://www.professormesser.com" },
-  { title: "Work on one OverTheWire level", statId: "cyber", xp: 30, estimateMinutes: 30, resourceUrl: "https://overthewire.org" },
-  // Body
-  { title: "30-minute workout", statId: "body", xp: 30, estimateMinutes: 30, resourceUrl: null },
-  { title: "20-minute walk outside", statId: "body", xp: 15, estimateMinutes: 20, resourceUrl: null },
-  { title: "Full hygiene routine and tidy your space", statId: "body", xp: 15, estimateMinutes: 20, resourceUrl: null },
-  // Discipline
-  { title: "25-minute phone-free focus session", statId: "discipline", xp: 20, estimateMinutes: 25, resourceUrl: null },
-  { title: "Plan tomorrow in 10 minutes", statId: "discipline", xp: 15, estimateMinutes: 10, resourceUrl: null },
-  // School
-  { title: "Study block for a class", statId: "school", xp: 30, estimateMinutes: 50, resourceUrl: null },
-  { title: "Review assignments and deadlines", statId: "school", xp: 15, estimateMinutes: 15, resourceUrl: null },
-  // Social
-  { title: "Message or meet a friend", statId: "social", xp: 20, estimateMinutes: 30, resourceUrl: null },
-  { title: "Phone-free break doing something fun", statId: "social", xp: 15, estimateMinutes: 30, resourceUrl: null },
-  // Skills
-  { title: "Learn one new skill for 30 min", statId: "skills", xp: 30, estimateMinutes: 30, resourceUrl: "https://javascript.info" },
-  { title: "Do 5 freeCodeCamp exercises", statId: "skills", xp: 30, estimateMinutes: 30, resourceUrl: "https://www.freecodecamp.org" },
-  // Mind
-  { title: "Read for 20 minutes", statId: "mind", xp: 20, estimateMinutes: 20, resourceUrl: null },
-  { title: "Write a short journal entry", statId: "mind", xp: 15, estimateMinutes: 10, resourceUrl: null },
-  // Money
-  { title: "Research one side-income skill for 30 min", statId: "money", xp: 30, estimateMinutes: 30, resourceUrl: null },
-  { title: "Review your spending this week", statId: "money", xp: 15, estimateMinutes: 15, resourceUrl: null },
-  // Projects
-  { title: "Work on LevelUp for 45 min", statId: "projects", xp: 40, estimateMinutes: 45, resourceUrl: null },
-  { title: "Write a README or notes for a project", statId: "projects", xp: 25, estimateMinutes: 25, resourceUrl: null },
-];
-
 function todayString() {
-    return new Date().toLocaleDateString("en-CA");
+  return new Date().toLocaleDateString("en-CA"); 
+}
+
+function dateStringDaysAgo(n) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return d.toLocaleDateString("en-CA");
 }
 
 function createDailyQuest(overrides) {
@@ -51,6 +25,16 @@ function createDailyQuest(overrides) {
   };
 }
 
+function getTemplates() {
+  const out = [];
+  for (const [statId, tasks] of Object.entries(taskLibrary)) {
+    for (const [title, xp, estimateMinutes, resourceUrl] of tasks) {
+      out.push({ title, statId, xp, estimateMinutes, resourceUrl: resourceUrl || null });
+    }
+  }
+  return out;
+}
+
 function weightedPick(items, weightFn) {
   const weights = items.map(weightFn);
   const total = weights.reduce((a, b) => a + b, 0);
@@ -64,37 +48,107 @@ function weightedPick(items, weightFn) {
 
 function genDailyQuest(data, count) {
   const today = todayString();
-  const yesterday = dateStringDaysAgo(1);
+  const weekAgo = dateStringDaysAgo(7);
 
   const recentTitles = new Set(
-    data.quests.filter((q) => q.dueDate === yesterday).map((q) => q.title)
+    data.quests.filter((q) => q.dueDate >= weekAgo).map((q) => q.title)
   );
   const takenStats = new Set(
     data.quests.filter((q) => q.dueDate === today).map((q) => q.statId)
   );
 
-  const levels = Object.fromEntries(
-    data.stats.map((s) => [s.id, getLevel(s.xp)])
-  );
-  const maxLevel = Math.max(...Object.values(levels));
+  const levels = {};
+  for (const s of data.stats) {
+    if (s.active) levels[s.id] = getLevel(s.xp);
+  }
+  const levelValues = Object.values(levels);
+  if (levelValues.length === 0) return [];
+  const maxLevel = Math.max(...levelValues);
 
-  let pool = questTemplates.filter((t) => !takenStats.has(t.statId));
+  let pool = getTemplates().filter(
+    (t) => levels[t.statId] !== undefined && !takenStats.has(t.statId)
+  );
   const picked = [];
 
   while (picked.length < count && pool.length > 0) {
     const choice = weightedPick(pool, (t) => {
-      let weight = 1 + (maxLevel - levels[t.statId]);
-      if (recentTitles.has(t.title)) weight *= 0.2;
+      let weight = 1 + (maxLevel - levels[t.statId]); 
+      if (recentTitles.has(t.title)) weight *= 0.1;
       return weight;
     });
     picked.push(choice);
-    pool = pool.filter((t) => t.statId !== choice.statId); // one per stat
+    pool = pool.filter((t) => t.statId !== choice.statId); 
   }
+
   return picked.map((t) => createDailyQuest({ ...t, dueDate: today }));
 }
 
-function dateStringDaysAgo(n) {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return d.toLocaleDateString("en-CA");
+const LINK_RULES = [
+  [/tryhackme/, "https://tryhackme.com"],
+  [/hack the box|hackthebox/, "https://www.hackthebox.com"],
+  [/overthewire|bandit/, "https://overthewire.org/wargames/bandit/"],
+  [/professor messer|security\+|comptia/, "https://www.professormesser.com"],
+  [/portswigger/, "https://portswigger.net/web-security"],
+  [/owasp/, "https://owasp.org/www-project-top-ten/"],
+  [/\bcve\b|\bnvd\b/, "https://nvd.nist.gov"],
+  [/wireshark/, "https://www.wireshark.org"],
+  [/nmap/, "https://nmap.org"],
+  [/pi-hole|pihole/, "https://pi-hole.net"],
+  [/wazuh/, "https://wazuh.com"],
+  [/security onion/, "https://securityonionsolutions.com"],
+  [/kali/, "https://www.kali.org/get-kali/"],
+  [/virtualbox|virtual machine|\bvm\b/, "https://www.virtualbox.org"],
+  [/picoctf|\bctf\b/, "https://picoctf.org"],
+  [/two-factor|\b2fa\b/, "https://2fa.directory"],
+  [/password manager/, "https://bitwarden.com"],
+  [/freecodecamp/, "https://www.freecodecamp.org"],
+  [/cs50/, "https://cs50.harvard.edu"],
+  [/accessibility/, "https://web.dev/learn/accessibility"],
+  [/responsive|phone screen/, "https://web.dev/learn/design"],
+  [/flexbox|css grid|dev tools|\bmdn\b|web api|html/, "https://developer.mozilla.org/en-US/docs/Learn"],
+  [/javascript/, "https://javascript.info"],
+  [/python|socket/, "https://docs.python.org/3/tutorial/"],
+  [/\bsql\b/, "https://sqlbolt.com"],
+  [/regular expression|regex/, "https://regexone.com"],
+  [/docker/, "https://docs.docker.com/get-started/"],
+  [/cron/, "https://crontab.guru"],
+  [/\bgit\b/, "https://git-scm.com/book/en/v2"],
+  [/github pages|deploy/, "https://pages.github.com"],
+  [/github/, "https://github.com"],
+  [/markdown|readme/, "https://www.markdownguide.org"],
+  [/coding problems/, "https://leetcode.com"],
+  [/canva|figma|graphic/, "https://www.canva.com"],
+  [/\bseo\b/, "https://developers.google.com/search/docs/fundamentals/seo-starter-guide"],
+  [/linkedin/, "https://www.linkedin.com"],
+  [/freelance|upwork/, "https://www.upwork.com"],
+  [/register a small business|\bsba\b/, "https://www.sba.gov"],
+  [/self-employment|taxes/, "https://www.irs.gov/businesses/small-businesses-self-employed"],
+  [/credit report/, "https://www.annualcreditreport.com"],
+  [/scholarship|financial aid/, "https://studentaid.gov"],
+  [/chess/, "https://lichess.org/training"],
+  [/words or phrases/, "https://www.duolingo.com"],
+];
+
+function siteName(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "link";
+  }
+}
+
+function resolveLink(quest) {
+  let url = null;
+  if (/^https?:\/\//.test(quest.resourceUrl || "")) {
+    url = quest.resourceUrl;
+  } else {
+    const title = quest.title.toLowerCase();
+    for (const [pattern, u] of LINK_RULES) {
+      if (pattern.test(title)) {
+        url = u;
+        break;
+      }
+    }
+  }
+  return url ? { url, label: siteName(url) } : null;
 }
